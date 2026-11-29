@@ -249,11 +249,11 @@ const filmsWord=n=>{const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"фильм
 
 let user=null;try{user=localStorage.getItem("kino-user")}catch(e){}
 if(!PEOPLE.includes(user))user=null;
-let votes={},ready=false,db=null,fs=null,filter="all",finishing=false,justFinished=null;
+let votes={},ready=false,db=null,fs=null,filter="all",finishing=false,confirmed=new Set();
 const me=()=>(user&&votes[user])||{favs:[],done:false,pending:false};
 const favSet=()=>new Set(me().favs);
 const isDone=()=>!!(user&&me().done);
-const isFinal=()=>isDone()&&!me().pending;
+const isFinal=()=>isDone()&&(!me().pending||confirmed.has(user));
 
 const grid=$("grid"),q=$("q"),status=$("status"),pick=$("pick");
 const msg=t=>{pick.className="pickbox on";pick.textContent=t};
@@ -327,6 +327,12 @@ function renderDash(){
  $("randTop").dataset.pool=leaders.join(",");
 }
 
+function scrollToDash(){const d=$("dash");if(!d.hidden)d.scrollIntoView({behavior:"smooth",block:"start"})}
+function showResults(u){
+ msg("Спасибо, "+u+"! Голос принят.");
+ scrollToDash();
+}
+
 function renderAll(){renderBar();renderGrid();renderDash();if(!$("who").hidden)renderWho()}
 
 function openWho(){renderWho();$("who").hidden=false;document.body.classList.add("lock");const b=$("whoList").querySelector("button");b&&b.focus()}
@@ -337,6 +343,7 @@ async function save(favs,done){
  if(!ready||!u)return;
  try{
   await fs.setDoc(fs.doc(db,"votes",u),{favs:[...favs].sort((a,b)=>a-b),done,updatedAt:fs.serverTimestamp()});
+  return true;
  }catch(e){
   const v=votes[u];
   msg(e&&e.code==="permission-denied"&&v&&v.done&&!v.pending?"Голосование под именем «"+u+"» уже завершено, изменить его нельзя.":e&&e.code==="permission-denied"?"База отклонила сохранение (нет прав на запись). Проверьте правила Firestore.":"Не удалось сохранить. Проверьте интернет и попробуйте ещё раз."+(e&&e.code?" (код: "+e.code+")":""));
@@ -347,7 +354,7 @@ $("whoList").addEventListener("click",e=>{
  const b=e.target.closest("button[data-p]");if(!b)return;
  user=b.dataset.p;try{localStorage.setItem("kino-user",user)}catch(e){}
  closeWho();pick.className="pickbox";renderAll();
- if(isDone())window.scrollTo({top:$("dash").offsetTop,behavior:"smooth"});
+ if(isFinal())scrollToDash();
 });
 $("meBtn").addEventListener("click",openWho);
 grid.addEventListener("click",e=>{
@@ -362,9 +369,13 @@ $("finWrap").addEventListener("click",async e=>{
  if(!e.target.closest("#fin")||finishing||isDone())return;
  const f=favSet();if(!f.size)return;
  if(!confirm(user+", завершить голосование? Вы выбрали "+filmsWord(f.size)+". Изменить выбор потом будет нельзя."))return;
- finishing=true;justFinished=user;renderBar();
- await save(f,true);
- finishing=false;renderBar();
+ const u=user;
+ finishing=true;renderBar();
+ const ok=await save(f,true);
+ finishing=false;
+ if(ok)confirmed.add(u);
+ renderAll();
+ if(ok&&user===u)showResults(u);
 });
 $("chips").addEventListener("click",e=>{
  const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;
@@ -401,11 +412,6 @@ if(!user)openWho();
     next[d.id]={favs,done:x.done===true,pending:d.metadata.hasPendingWrites};
    });
    votes=next;ready=true;renderAll();
-   if(justFinished&&justFinished===user&&isFinal()){
-    justFinished=null;
-    msg("Спасибо, "+user+"! Голос принят. Итоги сверху.");
-    window.scrollTo({top:$("dash").offsetTop,behavior:"smooth"});
-   }
   },err=>msg(err&&err.code==="permission-denied"?"Нет доступа к базе голосов: проверьте правила Firestore.":"Связь с базой потеряна. Обновите страницу."));
  }catch(e){msg("Не удалось подключиться к Firebase. Проверьте интернет и обновите страницу.")}
 })();
