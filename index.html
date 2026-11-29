@@ -8,18 +8,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: весёлая афиша домашнего кинозала, тёплая и праздничная
-   IDEA: программка кинотеатра + меню ужина: каждый фильм — сеанс с меню
+   IDEA: программка кинотеатра + меню ужина: каждый фильм — сеанс с меню; итоги — табло премьеры
    PICTURE: красный занавес, тарелка в луче проектора, плёнка внизу
    COLOUR and TYPE: занавес #8e1630, белая бумага, попкорновый жёлтый на звезде; Oswald + Manrope
-   LAYOUT: шапка-занавес, липкая панель фильтров, сетка карточек 1–3 колонки */
+   LAYOUT: шапка-занавес, табло итогов, липкая панель фильтров, сетка карточек 1–3 колонки */
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f1ee,#140a0d);--card:light-dark(#ffffff,#22141a);--ink:light-dark(#1d1215,#f4eaec);
 --muted:light-dark(#6d5a5f,#bba6ad);--line:light-dark(#eadfe1,#3a252d);--red:#8e1630;--red2:light-dark(#8e1630,#e0566f);
---pop:#ffc928;--chip:light-dark(#f3e7ea,#2f1c23)}
+--pop:#ffc928;--chip:light-dark(#f3e7ea,#2f1c23);--gold:light-dark(#fff4cc,#3a2e10)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.num{font-family:Oswald,Impact,sans-serif}
+body.lock{overflow:hidden}
+h1,h2,h3,.num{font-family:Oswald,Impact,sans-serif}
 .hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
 .hero-in{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
 .hero h1{font-size:clamp(36px,6vw,58px);line-height:1.05;margin:0 0 12px;text-wrap:balance;font-weight:700}
@@ -35,6 +36,12 @@ button{font:inherit;cursor:pointer}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--chip);color:var(--ink);font-weight:600;font-size:15px}
 .chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .act{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px}
+.act.pop{background:var(--pop);color:#1d1215}
+.act:disabled{opacity:.45;cursor:not-allowed}
+.badge{min-height:44px;padding:0 14px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--ink);font-weight:700;font-size:15px;border:1px solid var(--pop)}
+.me{min-height:44px;padding:0 12px 0 6px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.me small{color:var(--muted);font-size:13px;font-weight:600}
+.ava{flex:none;width:32px;height:32px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:500 16px/1 Oswald,sans-serif}
 :focus-visible{outline:3px solid var(--pop);outline-offset:2px}
 main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 .status{color:var(--muted);font-size:15px;margin:4px 0 16px}
@@ -50,6 +57,8 @@ main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 .star svg{width:22px;height:22px;fill:none;stroke:var(--muted);stroke-width:2}
 .star[aria-pressed=true]{background:var(--pop);border-color:var(--pop)}
 .star[aria-pressed=true] svg{fill:#1d1215;stroke:#1d1215}
+.star:disabled{cursor:default}
+.star:disabled[aria-pressed=false]{opacity:.35}
 .desc{padding:8px 18px 4px;margin:0;color:var(--muted);font-size:15px}
 .dishes{list-style:none;margin:8px 0 0;padding:6px 10px 14px;display:grid;gap:8px}
 .dish{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;align-items:start;padding:8px;border-radius:12px;background:var(--chip)}
@@ -58,14 +67,61 @@ main{max-width:1240px;margin:0 auto;padding:20px max(5vw,16px) 56px}
 .dd{font-size:14px;color:var(--muted);line-height:1.4;margin-top:2px}
 .tc{display:inline-block;margin-top:3px;font-size:13px;font-weight:700;white-space:nowrap;color:var(--red2)}
 .tc.q{color:var(--muted);font-weight:600}
-.ph{min-height:44px;padding:0 12px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap}
 .tags{display:flex;gap:6px;padding:10px 18px 0;flex-wrap:wrap}
 .tag{font-size:13px;padding:2px 10px;border-radius:10px;background:var(--chip);color:var(--muted);font-weight:600}
 .empty{padding:40px 10px;text-align:center;color:var(--muted)}
 footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;color:var(--muted);font-size:14px}
-textarea{width:100%;font:inherit;font-size:16px;margin-top:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+
+/* Выбор имени */
+.who{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:color-mix(in srgb,#3d0713 82%,transparent);backdrop-filter:blur(6px)}
+.who[hidden]{display:none}
+.who-card{width:min(100%,460px);background:var(--card);border-radius:22px;padding:26px 22px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);border-top:8px solid var(--red)}
+.who-card h2{margin:0 0 4px;font-size:34px;font-weight:700;line-height:1.1}
+.who-card p{margin:0 0 18px;color:var(--muted)}
+.who-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.who-list button{min-height:96px;border-radius:16px;border:1px solid var(--line);background:var(--chip);color:var(--ink);display:grid;justify-items:center;align-content:center;gap:6px;padding:10px}
+.who-list button:hover{border-color:var(--red2)}
+.who-list .ava{width:44px;height:44px;font-size:22px}
+.who-list b{font-size:17px}
+.who-list small{font-size:12px;color:var(--muted);font-weight:600}
+
+/* Табло итогов */
+.dash{background:light-dark(#fffaf0,#1b0f12);border-bottom:1px solid var(--line)}
+.dash[hidden]{display:none}
+.dash-in{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px)}
+.dash-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-bottom:16px}
+.dash-h h2{margin:0;font-size:clamp(28px,4vw,40px);font-weight:700;line-height:1.1}
+.dash-h span{color:var(--muted);font-weight:600}
+.people{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.ticket{background:var(--card);border:1px dashed var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:center}
+.ticket.ok{border:1px solid var(--pop)}
+.ticket b{display:block;font-size:16px;line-height:1.2}
+.ticket small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.ticket.ok small{color:var(--red2)}
+.dash-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:18px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.panel h3{margin:0 0 12px;font-size:22px;font-weight:500}
+.match{display:grid;gap:8px}
+.match div{background:var(--pop);color:#1d1215;border-radius:12px;padding:10px 14px;font:500 20px/1.2 Oswald,sans-serif}
+.match div span{display:block;font:600 13px Manrope,sans-serif;opacity:.75}
+.hint{color:var(--muted);font-size:15px;margin:0}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.rank li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center}
+.rank .num{font-size:24px;line-height:1;color:var(--muted);text-align:center}
+.rank li.lead .num{color:var(--red2)}
+.rt{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-weight:600;font-size:15px;line-height:1.3}
+.rt em{font-style:normal;color:var(--muted);white-space:nowrap;font-size:14px}
+.track{height:10px;border-radius:5px;background:var(--chip);margin:6px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:5px;background:var(--red2)}
+.lead .fill{background:var(--pop)}
+.voters{display:flex;gap:4px}
+.voters .ava{width:24px;height:24px;font-size:13px}
+.dash-act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.toppick{font:500 20px/1.2 Oswald,sans-serif}
+
+@media(max-width:860px){.dash-cols{grid-template-columns:1fr}.people{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.hero-in{grid-template-columns:1fr}.pic{order:2;height:180px}.hero .note{margin-bottom:8px}.act{flex:1}}
-@media(prefers-reduced-motion:no-preference){.beam{animation:flick 4s ease-in-out infinite}@keyframes flick{50%{opacity:.75}}}
+@media(prefers-reduced-motion:no-preference){.beam{animation:flick 4s ease-in-out infinite}@keyframes flick{50%{opacity:.75}}.fill{transition:width .5s ease}}
 </style>
 </head>
 <body>
@@ -73,7 +129,7 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:10px;border-radius:10
  <div class="hero-in">
   <div>
    <h1>Кино-ужин: едим то же, что и герои</h1>
-   <p>30 фильмов со сценами, где герои едят конкретные блюда. Отметьте звёздочкой то, что нравится, сравните выбор с друзьями и распределите блюда между парами.</p>
+   <p>30 фильмов со сценами, где герои едят конкретные блюда. Выберите своё имя, отметьте звёздочкой фильмы, которые хотите посмотреть, и завершите голосование. После этого откроются общие итоги.</p>
    <p class="note">Время сцен примерное (±5–10 минут) и зависит от версии фильма. «уточнить» значит, что точную сцену найти не удалось.</p>
   </div>
   <div class="pic" aria-hidden="true">
@@ -100,16 +156,28 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:10px;border-radius:10
  </div>
 </header>
 
+<section class="dash" id="dash" hidden aria-labelledby="dashTitle"><div class="dash-in">
+ <div class="dash-h"><h2 id="dashTitle">Итоги голосования</h2><span id="dashSum"></span></div>
+ <div class="people" id="people"></div>
+ <div class="dash-cols">
+  <div class="panel"><h3>Совпали у всех</h3><div id="match"></div></div>
+  <div class="panel"><h3>Рейтинг фильмов</h3><ol class="rank" id="rank"></ol>
+   <div class="dash-act"><button class="act pop" id="randTop">Случайный из лидеров</button><span class="toppick" id="topPick" role="status"></span></div>
+  </div>
+ </div>
+</div></section>
+
 <div class="bar"><div class="bar-in">
  <input type="search" id="q" placeholder="Поиск по фильму или блюду" aria-label="Поиск">
  <div class="chips" id="chips">
   <button class="chip" data-f="all" aria-pressed="true">Все</button>
-  <button class="chip" data-f="fav" aria-pressed="false">Избранное <span id="favn"></span></button>
+  <button class="chip" data-f="fav" aria-pressed="false">Мой выбор <span id="favn"></span></button>
   <button class="chip" data-f="ru" aria-pressed="false">Наши</button>
   <button class="chip" data-f="anim" aria-pressed="false">Мультфильмы</button>
  </div>
  <button class="act" id="rand">Случайный фильм</button>
- <button class="act" id="copy">Скопировать избранное</button>
+ <span id="finWrap"></span>
+ <button class="me" id="meBtn" aria-label="Сменить имя"></button>
 </div></div>
 
 <main>
@@ -117,10 +185,17 @@ textarea{width:100%;font:inherit;font-size:16px;margin-top:10px;border-radius:10
  <p class="status" id="status"></p>
  <div class="grid" id="grid"></div>
 </main>
-<footer>Звёздочки сохраняются только в этом браузере. Каждый из вас может отметить фильмы у себя, нажать «Скопировать избранное» и прислать список в общий чат, а потом сравнить, какие фильмы выбрали все.</footer>
+<footer>Голоса хранятся в общей базе и видны на любом устройстве. После «Завершить голосование» изменить выбор уже нельзя, зато сверху открываются общие итоги, и они обновляются сами, когда голосуют остальные.</footer>
 
-<script>
-{
+<div class="who" id="who" role="dialog" aria-modal="true" aria-labelledby="whoTitle" hidden>
+ <div class="who-card">
+  <h2 id="whoTitle">Кто вы?</h2>
+  <p>Выберите своё имя, чтобы голосовать за фильмы для кино-ужина.</p>
+  <div class="who-list" id="whoList"></div>
+ </div>
+</div>
+
+<script type="module">
 const FILMS=[
 ["Рататуй",2007,["anim"],"Крыса Реми мечтает стать поваром в парижском ресторане и тайно готовит руками неуклюжего поварёнка Лингвини.",[["Сыр с клубникой","~0:08"],["Гриб с сыром, поджаренный на крыше","~0:09"],["Суп, который «спасает» Реми","~0:27"],["Рататуй для критика Эго","~1:36"]]],
 ["Шеф",2014,[],"После ссоры с критиком шеф-повар уходит из ресторана и вместе с сыном колесит по Америке на фургоне с кубинской едой.",[["Шоколадный фондан (лава-кейк)","~0:20"],["Горячий сэндвич с сыром для сына","~0:38"],["Кубинский сэндвич «кубано»","~1:00"],["Пончики-бенье в Новом Орлеане","~1:10"]]],
@@ -156,15 +231,37 @@ const FILMS=[
 const DESC={"Сыр с клубникой": "Кусочек мягкого сыра с ягодой клубники: первое «сочетание вкусов» Реми.", "Гриб с сыром, поджаренный на крыше": "Шампиньон с ломтиком сыра, подкопчённый на огне (в фильме его жарят у дымохода, сбивает молния).", "Суп, который «спасает» Реми": "Нежный французский суп-пюре из овощей с травами и сливками.", "Рататуй для критика Эго": "Тонко нарезанные кабачки, баклажаны и помидоры, запечённые веером на перечном соусе.", "Шоколадный фондан (лава-кейк)": "Шоколадный кекс с жидкой серединкой, подаётся тёплым с шариком мороженого.", "Горячий сэндвич с сыром для сына": "Хлеб с большим количеством сыра, обжаренный на сливочном масле до хруста.", "Кубинский сэндвич «кубано»": "Прессованный сэндвич с запечённой свининой, ветчиной, сыром, маринованными огурцами и горчицей.", "Пончики-бенье в Новом Орлеане": "Пышные квадратные пончики из дрожжевого теста, обсыпанные горой сахарной пудры.", "Морской язык «меньер»": "Филе рыбы в муке, обжаренное на сливочном масле с лимоном и петрушкой.", "Брускетта": "Поджаренный хлеб с чесноком, рублеными помидорами, базиликом и оливковым маслом.", "Яйца пашот": "Яйца, сваренные без скорлупы в воде: белок мягкий, желток жидкий. Подаются на тосте.", "Говядина по-бургундски": "Говядина, долго тушённая в красном вине с беконом, грибами и луком.", "Ризотто с морепродуктами": "Сливочный рис арборио с креветками, мидиями и кальмарами.", "Спагетти с фрикадельками": "Спагетти с мясными фрикадельками в томатном соусе.", "Тимпано": "Купол из теста, внутри макароны, фрикадельки, салями, яйца и сыр. Запекается целиком.", "Омлет-фриттата": "Простой итальянский омлет, который жарят на сковороде, а потом делят на троих.", "Блины «Демидофф» с икрой": "Маленькие гречневые блинчики со сметаной и икрой.", "Перепела в слоёном тесте": "Перепела, запечённые в «корзинке» из слоёного теста с фуа-гра и трюфельным соусом.", "Сыры и фрукты": "Сырная тарелка с виноградом, инжиром и свежими фруктами.", "Ромовый саварен": "Кекс-кольцо из дрожжевого теста, пропитанный ромовым сиропом, с фруктами.", "Бургер «Биг Кахуна»": "Большой бургер с говяжьей котлетой в «гавайском» стиле, можно с ананасом.", "Стейк с кровью": "Говяжий стейк прожарки rare, внутри красный и сочный.", "Молочный коктейль за 5 долларов": "Густой ванильный шейк из мороженого и молока.", "Черничные панкейки": "Пышные американские блинчики с черникой и кленовым сиропом.", "Шеф-салат «с заправкой отдельно»": "Салат из листьев, ветчины, индейки, сыра и яйца, заправка подаётся отдельно.", "Яблочный пирог с мороженым": "Тёплый яблочный пирог с корицей и шариком ванильного мороженого сбоку.", "Сэндвич с пастрами": "Ржаной хлеб с горой тонко нарезанной копчёной говядины и горчицей.", "Пирог с пеканом": "Песочный пирог с карамельной начинкой и орехами пекан.", "Икра заморская, баклажанная": "Баклажанная икра: запечённые баклажаны с перцем, помидорами, луком и чесноком.", "Икра красная и чёрная": "Бутерброды или тарталетки с красной и чёрной икрой и сливочным маслом.", "Почки заячьи верченые": "Почки, тушённые с луком и сметаной. Заячьи можно заменить кроличьими или говяжьими.", "Головы щучьи с чесноком": "Щука или судак, запечённые с чесноком и травами. Можно сделать уху.", "Паста с томатным соусом": "Спагетти с простым соусом из помидоров, чеснока, базилика и пармезана.", "Джелато": "Итальянское мороженое: плотное, сливочное, разных вкусов.", "Пицца «Маргарита» в Неаполе": "Неаполитанская пицца с томатами, моцареллой и базиликом на тонком тесте.", "Индейка на День благодарения": "Запечённая индейка или её грудка с клюквенным соусом.", "Тыквенные пирожки (в поезде)": "Маленькие пирожки с начинкой из тыквы с корицей.", "Запечённая курица с картофелем (пир)": "Курица, запечённая целиком или ножками, с румяным картофелем.", "Пирог с патокой": "Английский открытый пирог с начинкой из золотистого сиропа, хлебных крошек и лимона.", "Тыквенный сок": "Сок из тыквы с яблоком и пряностями, подаётся холодным.", "Канноли": "Сицилийские хрустящие трубочки с кремом из рикотты, цукатами и шоколадом.", "Спагетти с соусом Клеменцы": "Томатный соус с фрикадельками и колбасками, с вином и сахаром, «как учил Клеменца».", "Телятина в ресторане": "Телятина по-итальянски: эскалоп с лимоном или в томатном соусе.", "Апельсины (отсылка к сценам фильма)": "Сицилийский салат из апельсинов с красным луком и оливками, или просто апельсины на столе.", "Свадебный торт": "Многоярусный бисквитный торт с белой глазурью.", "Перепела в соусе из лепестков роз": "Обжаренные перепела в сладковатом соусе из розовых лепестков, мёда и чеснока.", "Индейка под соусом моле": "Индейка в густом мексиканском соусе из перцев чили, шоколада, орехов и специй.", "Перцы в ореховом соусе": "Перцы поблано с мясной начинкой под белым ореховым соусом и с гранатом.", "Рамэн": "Японская лапша в насыщенном бульоне со свининой, яйцом, зелёным луком и нори.", "Спагетти (урок этикета)": "Спагетти вонголе или с томатами. Есть их надо беззвучно, как учат в сцене.", "Омурайсу": "Жареный рис с кетчупом и курицей, завёрнутый в тонкий омлет.", "Жареный рис": "Рис, обжаренный в воке с яйцом, луком и овощами.", "Суп с лапшой": "Китайский бульон с лапшой, овощами и тофу.", "Персики": "Свежие персики или запечённые с мёдом на десерт.", "Пельмени (бой палочками)": "Китайские пельмени-цзяоцзы на пару с мясной начинкой и соевым соусом.", "Паровые булочки": "Пышные булочки баоцзы на пару с мясом или сладкой бобовой пастой.", "Жареные грибы («Братство кольца»)": "Шампиньоны или лесные грибы, жаренные на сливочном масле с чесноком.", "Бекон, колбаски и помидоры на Заверти («Братство кольца»)": "Английский завтрак: хрустящий бекон, жареные колбаски и помидоры.", "Лембас («Братство кольца»)": "Эльфийский дорожный хлеб: сладкие лепёшки или печенье, завёрнутые в листья.", "Тушёный кролик («Две крепости»)": "Кролик, тушённый с травами, луком и, конечно, кар-тош-кой.", "Мусака": "Греческая запеканка из баклажанов, мясного фарша и соуса бешамель.", "Спанакопита": "Греческий пирог из теста фило со шпинатом и сыром фета.", "Ягнёнок, запечённый целиком": "Баранина (например, нога ягнёнка), запечённая с чесноком, розмарином и лимоном.", "Бундт-кекс": "Кекс в форме кольца с дыркой посередине.", "Сырная пицца": "Пицца с томатным соусом и большим количеством сыра, без лишних начинок.", "Мороженое с горой топпингов": "Пломбир с сиропами, посыпками, взбитыми сливками, печеньем и всем, что найдётся.", "Макароны с сыром из микроволновки": "Американские mac & cheese: рожки в густом сырном соусе.", "Шоколадные плитки «Вонка»": "Шоколад в обёртке «Вонка». Можно спрятать внутрь «золотой билет».", "Томатный суп (обед из жвачки)": "Томатный суп-пюре со сливками и гренками.", "Ростбиф с печёным картофелем": "Запечённая говядина, нарезанная тонкими ломтиками, с печёной картошкой.", "Черничный пирог": "Открытый или закрытый пирог с черникой.", "Жареные зелёные помидоры": "Ломтики незрелых помидоров в кукурузной панировке, обжаренные до хруста.", "Сотовый мёд": "Мёд прямо в сотах, к сыру или чаю.", "Свиное барбекю": "Свинина, долго томлённая с копчёностью, в соусе барбекю (pulled pork).", "Кукурузный хлеб": "Сладковатый рассыпчатый хлеб из кукурузной муки, обычно со сливочным маслом.", "Жареная курица": "Курица по-южному: в пряной панировке, жаренная во фритюре до хруста.", "Карамельный торт": "Бисквит, покрытый густой карамельной глазурью.", "Шоколадный пирог": "Песочная основа с густым шоколадным кремом и взбитыми сливками.", "Омлет со специями": "Омлет с куркумой, чили, кинзой и луком, по-индийски.", "Перепела или голубь с трюфелями": "Птица, запечённая с трюфельным соусом, по-французски.", "Индийское карри": "Курица или овощи в густом соусе со специями, сливками или кокосовым молоком.", "Бирьяни": "Ароматный рис с мясом, специями, жареным луком и шафраном.", "Жареная картошка": "Картошка, жаренная на сковороде с луком.", "Пюре с котлетой": "Картофельное пюре со сливочным маслом и домашние котлеты.", "Драники": "Оладьи из тёртого картофеля со сметаной.", "Картофельные пирожки": "Жареные или печёные пирожки с картофельным пюре.", "Пирог Нади": "Домашний пирог: с капустой, мясом или сладкий, как готовят к Новому году.", "Заливная рыба": "Рыба в прозрачном желе с морковью, яйцом и зеленью. «Какая гадость» тут не годится.", "Оливье (дань Новому году)": "Классический новогодний салат с картошкой, горошком, огурцами, яйцом и колбасой.", "Холодец или нарезка": "Мясной холодец с хреном или мясная и сырная нарезка.", "Нигири с тунцом": "Брусочек риса с ломтиком сырого тунца.", "Тамаго (сладкий омлет)": "Японский сладковатый омлет из тонких слоёв, на рисе или отдельно.", "Нигири с угрём": "Рис с ломтиком копчёного угря под сладким соусом унаги.", "Гунканы с икрой": "Рис, обёрнутый полоской нори, сверху красная икра.", "Горячий шоколад с перцем чили": "Густой горячий шоколад с щепоткой чили и корицы.", "Шоколадные трюфели": "Конфеты из ганаша, обвалянные в какао.", "Мясо под шоколадно-перечным соусом": "Мясо или птица под соусом с тёмным шоколадом и чили (вроде моле).", "Шоколадный торт": "Влажный шоколадный бисквит с шоколадным кремом.", "Карри из индейки": "Индейка в соусе карри: тот самый «фуршет с карри из индейки» у мамы Бриджит.", "«Синий суп»": "Суп-пюре (в фильме луковый), который у Бриджит посинел. Можно подкрасить сок краснокочанной капусты.", "Омлет с каперсами": "Простой омлет с каперсами (у Бриджит единственное, что удалось).", "Апельсиновый «конфи» (мармелад)": "Апельсиновый мармелад или джем, по замыслу Бриджит десерт.", "Мясные паровые пампушки": "Пышные булочки на пару с мясом (в фильме их жадно едят родители Тихиро).", "Онигири": "Рисовые треугольники с начинкой, завёрнутые в нори.", "Хлеб от Пита": "Деревенский хлеб, можно с изюмом и орехами, как пекли в пекарне семьи Пита.", "Рагу из баранины с черносливом (любимое блюдо по книге)": "Баранина, тушённая с черносливом, луком и специями. Любимое блюдо Китнисс по книге.", "Клубника с шампанским": "Крупная клубника и бокал холодного шампанского.", "Улитки в чесночном масле": "Эскарго, запечённые со сливочным маслом, чесноком и петрушкой.", "Салат («какой вилкой?»)": "Лёгкий зелёный салат. Главное здесь в том, какой вилкой его есть.", "Рождественский гусь": "Гусь, запечённый с яблоками.", "Картофельное пюре": "Нежное пюре со сливками и маслом.", "Рождественский пудинг": "Английский пудинг с сухофруктами, специями и ромом.", "Глинтвейн": "Горячее красное вино с апельсином, корицей и гвоздикой (можно безалкогольный на соке)."};
 const COLORS=["#c8412f","#e09a23","#5f8f3a","#8e1630","#2f6f8f","#7a4fa0","#b0602a","#3d7f6b"];
 const TAG={ru:"Наше кино",anim:"Мультфильм",doc:"Документальный"};
+const firebaseConfig={
+ apiKey:"AIzaSyAGkzaxJArmw1KQhyZdBKystBkLE9FSy88",
+ authDomain:"kino-uzhin.firebaseapp.com",
+ projectId:"kino-uzhin",
+ storageBucket:"kino-uzhin.firebasestorage.app",
+ messagingSenderId:"109475642130",
+ appId:"1:109475642130:web:1095aa3f30ce709712d1cb"
+};
+const SDK="https://www.gstatic.com/firebasejs/11.0.2/";
+const PEOPLE=["Рома","Алина","Тома","Саша"];
+const PCOL={"Рома":"#c8412f","Алина":"#7a4fa0","Тома":"#2f6f8f","Саша":"#3d7f6b"};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let fav=new Set();
-try{fav=new Set(JSON.parse(localStorage.getItem("kino-fav")||"[]"))}catch(e){}
-const save=()=>{try{localStorage.setItem("kino-fav",JSON.stringify([...fav]))}catch(e){}};
-let filter="all";
-const grid=document.getElementById("grid"),q=document.getElementById("q"),status=document.getElementById("status"),pick=document.getElementById("pick");
+const $=id=>document.getElementById(id);
+const ava=p=>'<span class="ava" style="background:'+PCOL[p]+'" title="'+p+'">'+p.charAt(0)+'</span>';
+const filmsWord=n=>{const a=n%10,b=n%100;return n+" "+(a===1&&b!==11?"фильм":a>=2&&a<=4&&(b<12||b>14)?"фильма":"фильмов")};
+
+let user=null;try{user=localStorage.getItem("kino-user")}catch(e){}
+if(!PEOPLE.includes(user))user=null;
+let votes={},ready=false,db=null,fs=null,filter="all",finishing=false,justFinished=null;
+const me=()=>(user&&votes[user])||{favs:[],done:false,pending:false};
+const favSet=()=>new Set(me().favs);
+const isDone=()=>!!(user&&me().done);
+const isFinal=()=>isDone()&&!me().pending;
+
+const grid=$("grid"),q=$("q"),status=$("status"),pick=$("pick");
+const msg=t=>{pick.className="pickbox on";pick.textContent=t};
 const starSvg='<svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 const tcHtml=t=>t==="?"?'<span class="tc q">уточнить</span>':t==="—"?'<span class="tc q">вне сцены</span>':'<span class="tc">'+esc(t)+'</span>';
-function render(){
+
+function renderGrid(){
+ const fav=favSet(),done=isDone();
  const s=q.value.trim().toLowerCase();
  const list=FILMS.map((f,i)=>({f,i})).filter(({f,i})=>{
   if(filter==="fav"&&!fav.has(i))return false;
@@ -176,41 +273,142 @@ function render(){
  grid.innerHTML=list.length?list.map(({f,i})=>{
   const on=fav.has(i);
   return '<article class="film"><div class="film-h"><h2>'+esc(f[0])+'<span class="yr">'+f[1]+' · '+f[4].length+' '+(f[4].length>4?"блюд":"блюда")+'</span></h2>'+
-  '<button class="star" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+(on?"Убрать из избранного":"В избранное")+'">'+starSvg+'</button></div>'+
+  '<button class="star" data-i="'+i+'" aria-pressed="'+on+'"'+(done?' disabled':'')+' aria-label="'+(done?(on?"Вы выбрали этот фильм":"Не выбран"):(on?"Убрать из выбора":"Выбрать фильм"))+'">'+starSvg+'</button></div>'+
   (f[2].length?'<div class="tags">'+f[2].map(t=>'<span class="tag">'+TAG[t]+'</span>').join("")+'</div>':"")+
   '<p class="desc">'+esc(f[3])+'</p><ul class="dishes">'+
-  f[4].map((d,k)=>{
-   return '<li class="dish"><span class="plate" style="background:'+COLORS[(i+k)%COLORS.length]+'">'+esc(d[0].replace(/^[«(]/,"").charAt(0))+'</span>'+
-   '<div><div class="dn">'+esc(d[0])+'</div><div class="dd">'+esc(DESC[d[0]]||"")+'</div>'+tcHtml(d[1])+'</div></li>'}).join("")+
-  '</ul></article>'}).join(""):'<div class="empty">'+(filter==="fav"?"В избранном пока пусто: нажмите на звёздочку у фильма.":"Ничего не нашлось.")+'</div>';
- status.textContent="Показано фильмов: "+list.length+" из "+FILMS.length;
- document.getElementById("favn").textContent=fav.size?"("+fav.size+")":"";
+  f[4].map((d,k)=>'<li class="dish"><span class="plate" style="background:'+COLORS[(i+k)%COLORS.length]+'">'+esc(d[0].replace(/^[«(]/,"").charAt(0))+'</span>'+
+   '<div><div class="dn">'+esc(d[0])+'</div><div class="dd">'+esc(DESC[d[0]]||"")+'</div>'+tcHtml(d[1])+'</div></li>').join("")+
+  '</ul></article>'}).join(""):'<div class="empty">'+(filter==="fav"?"Вы пока ничего не выбрали: нажмите на звёздочку у фильма.":"Ничего не нашлось.")+'</div>';
+ status.textContent="Показано фильмов: "+list.length+" из "+FILMS.length+(user?" · вы выбрали "+filmsWord(fav.size)+(done?" (голосование завершено)":""):"");
+ $("favn").textContent=fav.size?"("+fav.size+")":"";
 }
-grid.addEventListener("click",e=>{
- const b=e.target.closest(".star");if(!b)return;
- const i=+b.dataset.i;fav.has(i)?fav.delete(i):fav.add(i);save();render();
+
+function renderBar(){
+ const n=favSet().size;
+ $("meBtn").innerHTML=user?ava(user)+'<span>'+user+'</span><small>сменить</small>':'<span>Выбрать имя</span>';
+ $("finWrap").innerHTML=!user?'':isFinal()?'<span class="badge">✓ Голос принят</span>':isDone()?'<span class="badge">Сохраняем голос…</span>':
+  '<button class="act pop" id="fin"'+(n&&ready&&!finishing?'':' disabled')+'>'+(finishing?'Сохраняем…':'Завершить голосование')+'</button>';
+}
+
+function renderWho(){
+ $("whoList").innerHTML=PEOPLE.map(p=>{
+  const v=votes[p];
+  const st=v&&v.done?"уже проголосовал(а)":v&&v.favs.length?"выбирает":"";
+  return '<button data-p="'+p+'">'+ava(p)+'<b>'+p+'</b>'+(st?'<small>'+st+'</small>':'')+'</button>';
+ }).join("");
+}
+
+function renderDash(){
+ const dash=$("dash");
+ if(!isFinal()){dash.hidden=true;return}
+ dash.hidden=false;
+ const fin=PEOPLE.filter(p=>votes[p]&&votes[p].done);
+ const counts=new Map();
+ for(const p of fin)for(const i of votes[p].favs){if(!FILMS[i])continue;if(!counts.has(i))counts.set(i,[]);counts.get(i).push(p)}
+ const rows=[...counts].sort((a,b)=>b[1].length-a[1].length||a[0]-b[0]);
+ const max=rows.length?rows[0][1].length:0;
+ const leaders=rows.filter(r=>r[1].length===max).map(r=>r[0]);
+ $("dashSum").textContent=fin.length===PEOPLE.length?"Проголосовали все четверо":"Проголосовали "+fin.length+" из "+PEOPLE.length+", итоги обновляются сами";
+ $("people").innerHTML=PEOPLE.map(p=>{
+  const v=votes[p],ok=v&&v.done;
+  return '<div class="ticket'+(ok?' ok':'')+'">'+ava(p)+'<div><b>'+p+(p===user?' (вы)':'')+'</b><small>'+(ok?'✓ '+filmsWord(v.favs.length):'ещё выбирает')+'</small></div></div>';
+ }).join("");
+ const all=fin.length>=2?rows.filter(r=>r[1].length===fin.length):[];
+ $("match").innerHTML=fin.length<2?'<p class="hint">Совпадения появятся, когда проголосуют хотя бы двое.</p>':
+  all.length?'<div class="match">'+all.map(([i])=>'<div>'+esc(FILMS[i][0])+'<span>'+FILMS[i][1]+' · '+FILMS[i][4].slice(0,2).map(d=>esc(d[0])).join(", ")+'</span></div>').join("")+'</div>':
+  '<p class="hint">Фильмов, которые выбрали все проголосовавшие, пока нет. Смотрите лидеров рейтинга.</p>';
+ $("rank").innerHTML=rows.map(([i,ps],k)=>{
+  const place=rows.findIndex(r=>r[1].length===ps.length)+1;
+  return '<li class="'+(ps.length===max?'lead':'')+'"><span class="num">'+place+'</span><div>'+
+  '<div class="rt"><span>'+esc(FILMS[i][0])+'</span><em>'+ps.length+' из '+fin.length+'</em></div>'+
+  '<div class="track"><div class="fill" style="width:'+Math.round(ps.length/fin.length*100)+'%"></div></div>'+
+  '<div class="voters">'+ps.map(ava).join("")+'</div></div></li>'}).join("");
+ $("randTop").hidden=leaders.length<2;
+ $("randTop").dataset.pool=leaders.join(",");
+}
+
+function renderAll(){renderBar();renderGrid();renderDash();if(!$("who").hidden)renderWho()}
+
+function openWho(){renderWho();$("who").hidden=false;document.body.classList.add("lock");const b=$("whoList").querySelector("button");b&&b.focus()}
+function closeWho(){$("who").hidden=true;document.body.classList.remove("lock")}
+
+async function save(favs,done){
+ const u=user;
+ if(!ready||!u)return;
+ try{
+  await fs.setDoc(fs.doc(db,"votes",u),{favs:[...favs].sort((a,b)=>a-b),done,updatedAt:fs.serverTimestamp()});
+ }catch(e){
+  const v=votes[u];
+  msg(e&&e.code==="permission-denied"&&v&&v.done&&!v.pending?"Голосование под именем «"+u+"» уже завершено, изменить его нельзя.":"Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.");
+ }
+}
+
+$("whoList").addEventListener("click",e=>{
+ const b=e.target.closest("button[data-p]");if(!b)return;
+ user=b.dataset.p;try{localStorage.setItem("kino-user",user)}catch(e){}
+ closeWho();pick.className="pickbox";renderAll();
+ if(isDone())window.scrollTo({top:$("dash").offsetTop,behavior:"smooth"});
 });
-document.getElementById("chips").addEventListener("click",e=>{
+$("meBtn").addEventListener("click",openWho);
+grid.addEventListener("click",e=>{
+ const b=e.target.closest(".star");if(!b||b.disabled)return;
+ if(!user){openWho();return}
+ if(!ready){msg("Подключаемся к базе, секунду…");return}
+ if(isDone())return;
+ const f=favSet(),i=+b.dataset.i;f.has(i)?f.delete(i):f.add(i);
+ save(f,false);
+});
+$("finWrap").addEventListener("click",async e=>{
+ if(!e.target.closest("#fin")||finishing||isDone())return;
+ const f=favSet();if(!f.size)return;
+ if(!confirm(user+", завершить голосование? Вы выбрали "+filmsWord(f.size)+". Изменить выбор потом будет нельзя."))return;
+ finishing=true;justFinished=user;renderBar();
+ await save(f,true);
+ finishing=false;renderBar();
+});
+$("chips").addEventListener("click",e=>{
  const b=e.target.closest(".chip");if(!b)return;filter=b.dataset.f;
  for(const c of document.querySelectorAll(".chip"))c.setAttribute("aria-pressed",c===b);
- render();
+ renderGrid();
 });
-q.addEventListener("input",render);
-document.getElementById("rand").addEventListener("click",()=>{
+q.addEventListener("input",renderGrid);
+$("rand").addEventListener("click",()=>{
+ const fav=favSet();
  const pool=fav.size?[...fav]:FILMS.map((_,i)=>i);
  const f=FILMS[pool[Math.floor(Math.random()*pool.length)]];
  pick.className="pickbox on";
- pick.innerHTML='<div>'+(fav.size?"Из избранного выпало:":"Выпало:")+'</div><b>'+esc(f[0])+' ('+f[1]+')</b><div>'+f[4].map(d=>esc(d[0])).join(" · ")+'</div>';
+ pick.innerHTML='<div>'+(fav.size?"Из вашего выбора выпало:":"Выпало:")+'</div><b>'+esc(f[0])+' ('+f[1]+')</b><div>'+f[4].map(d=>esc(d[0])).join(" · ")+'</div>';
 });
-document.getElementById("copy").addEventListener("click",async()=>{
- if(!fav.size){pick.className="pickbox on";pick.textContent="Сначала отметьте фильмы звёздочкой.";return}
- const text="Мои фильмы для кино-ужина:\n"+[...fav].sort((a,b)=>a-b).map(i=>"• "+FILMS[i][0]+" ("+FILMS[i][1]+")").join("\n");
- pick.className="pickbox on";
- try{await navigator.clipboard.writeText(text);pick.textContent="Список скопирован, можно вставить в чат."}
- catch(e){pick.innerHTML='<div>Не получилось скопировать автоматически. Выделите текст и скопируйте вручную:</div><textarea rows="6" readonly>'+esc(text)+'</textarea>'}
+$("randTop").addEventListener("click",e=>{
+ const pool=e.currentTarget.dataset.pool.split(",").map(Number);
+ const f=FILMS[pool[Math.floor(Math.random()*pool.length)]];
+ $("topPick").textContent="Смотрим: "+f[0]+" ("+f[1]+")";
 });
-render();
-}
+
+renderAll();
+if(!user)openWho();
+
+(async()=>{
+ try{
+  const [{initializeApp},F]=await Promise.all([import(SDK+"firebase-app.js"),import(SDK+"firebase-firestore.js")]);
+  fs=F;db=F.getFirestore(initializeApp(firebaseConfig));
+  F.onSnapshot(F.collection(db,"votes"),{includeMetadataChanges:true},snap=>{
+   const next={};
+   snap.forEach(d=>{
+    if(!PEOPLE.includes(d.id))return;
+    const x=d.data();
+    const favs=Array.isArray(x.favs)?[...new Set(x.favs.filter(n=>Number.isInteger(n)&&n>=0&&n<FILMS.length))]:[];
+    next[d.id]={favs,done:x.done===true,pending:d.metadata.hasPendingWrites};
+   });
+   votes=next;ready=true;renderAll();
+   if(justFinished&&justFinished===user&&isFinal()){
+    justFinished=null;
+    msg("Спасибо, "+user+"! Голос принят. Итоги сверху.");
+    window.scrollTo({top:$("dash").offsetTop,behavior:"smooth"});
+   }
+  },err=>msg(err&&err.code==="permission-denied"?"Нет доступа к базе голосов: проверьте правила Firestore.":"Связь с базой потеряна. Обновите страницу."));
+ }catch(e){msg("Не удалось подключиться к Firebase. Проверьте интернет и обновите страницу.")}
+})();
 </script>
 </body>
 </html>
