@@ -339,7 +339,7 @@ async function save(favs,done){
   await fs.setDoc(fs.doc(db,"votes",u),{favs:[...favs].sort((a,b)=>a-b),done,updatedAt:fs.serverTimestamp()});
  }catch(e){
   const v=votes[u];
-  msg(e&&e.code==="permission-denied"&&v&&v.done&&!v.pending?"Голосование под именем «"+u+"» уже завершено, изменить его нельзя.":"Не удалось сохранить. Проверьте интернет и попробуйте ещё раз.");
+  msg(e&&e.code==="permission-denied"&&v&&v.done&&!v.pending?"Голосование под именем «"+u+"» уже завершено, изменить его нельзя.":e&&e.code==="permission-denied"?"База отклонила сохранение (нет прав на запись). Проверьте правила Firestore.":"Не удалось сохранить. Проверьте интернет и попробуйте ещё раз."+(e&&e.code?" (код: "+e.code+")":""));
  }
 }
 
